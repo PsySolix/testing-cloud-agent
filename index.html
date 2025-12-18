@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Full Stack Engineer Portfolio</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Space Grotesk', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#6366f1',
+                        secondary: '#a855f7',
+                        dark: '#0f172a',
+                        'dark-lighter': '#1e293b',
+                    },
+                    animation: {
+                        'blob': 'blob 7s infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                        'fade-in-up': 'fadeInUp 0.8s ease-out forwards',
+                    },
+                    keyframes: {
+                        blob: {
+                            '0%': { transform: 'translate(0px, 0px) scale(1)' },
+                            '33%': { transform: 'translate(30px, -50px) scale(1.1)' },
+                            '66%': { transform: 'translate(-20px, 20px) scale(0.9)' },
+                            '100%': { transform: 'translate(0px, 0px) scale(1)' },
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        },
+                        fadeInUp: {
+                            '0%': { opacity: '0', transform: 'translateY(20px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Alpine.js -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <!-- Alpine Intersect Plugin -->
+    <script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/intersect@3.x.x/dist/cdn.min.js"></script>
+    
+    <style>
+        [x-cloak] { display: none !important; }
+        .glass {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .text-gradient {
+            background: linear-gradient(to right, #6366f1, #a855f7, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px -10px rgba(99, 102, 241, 0.3);
+        }
+    </style>
+</head>
+<body class="bg-gray-50 dark:bg-dark text-gray-800 dark:text-gray-100 transition-colors duration-300 overflow-x-hidden"
+      x-data="{ 
+          darkMode: localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches),
+          toggleTheme() {
+              this.darkMode = !this.darkMode;
+              localStorage.setItem('theme', this.darkMode ? 'dark' : 'light');
+              if (this.darkMode) {
+                  document.documentElement.classList.add('dark');
+              } else {
+                  document.documentElement.classList.remove('dark');
+              }
+          },
+          mobileMenu: false,
+          activeSection: 'home'
+      }"
+      x-init="$watch('darkMode', val => val ? document.documentElement.classList.add('dark') : document.documentElement.classList.remove('dark')); if(darkMode) document.documentElement.classList.add('dark');"
+>
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 transition-all duration-300 glass border-b border-gray-200 dark:border-gray-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex-shrink-0">
+                    <a href="#" class="text-2xl font-bold tracking-tighter hover:scale-105 transition-transform">
+                        <span class="text-primary">&lt;</span>Dev<span class="text-secondary">/&gt;</span>
+                    </a>
+                </div>
+                
+                <!-- Desktop Menu -->
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-8">
+                        <a href="#home" class="hover:text-primary transition-colors px-3 py-2 rounded-md text-sm font-medium">Home</a>
+                        <a href="#about" class="hover:text-primary transition-colors px-3 py-2 rounded-md text-sm font-medium">About</a>
+                        <a href="#skills" class="hover:text-primary transition-colors px-3 py-2 rounded-md text-sm font-medium">Skills</a>
+                        <a href="#projects" class="hover:text-primary transition-colors px-3 py-2 rounded-md text-sm font-medium">Projects</a>
+                        <a href="#contact" class="hover:text-primary transition-colors px-3 py-2 rounded-md text-sm font-medium">Contact</a>
+                        
+                        <!-- Theme Toggle -->
+                        <button @click="toggleTheme()" class="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-800 transition-colors focus:outline-none">
+                            <svg x-show="!darkMode" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+                            <svg x-show="darkMode" x-cloak class="w-5 h-5 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Mobile menu button -->
+                <div class="md:hidden flex items-center">
+                    <button @click="toggleTheme()" class="p-2 mr-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-800 transition-colors">
+                        <svg x-show="!darkMode" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+                        <svg x-show="darkMode" x-cloak class="w-5 h-5 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                    </button>
+                    <button @click="mobileMenu = !mobileMenu" class="inline-flex items-center justify-center p-2 rounded-md hover:text-primary focus:outline-none">
+                        <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
+                            <path :class="{'hidden': mobileMenu, 'inline-flex': !mobileMenu }" class="inline-flex" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                            <path :class="{'hidden': !mobileMenu, 'inline-flex': mobileMenu }" class="hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu Panel -->
+        <div x-show="mobileMenu" x-collapse class="md:hidden glass border-t border-gray-200 dark:border-gray-800">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+                <a href="#home" @click="mobileMenu = false" class="block px-3 py-2 rounded-md text-base font-medium hover:text-primary">Home</a>
+                <a href="#about" @click="mobileMenu = false" class="block px-3 py-2 rounded-md text-base font-medium hover:text-primary">About</a>
+                <a href="#skills" @click="mobileMenu = false" class="block px-3 py-2 rounded-md text-base font-medium hover:text-primary">Skills</a>
+                <a href="#projects" @click="mobileMenu = false" class="block px-3 py-2 rounded-md text-base font-medium hover:text-primary">Projects</a>
+                <a href="#contact" @click="mobileMenu = false" class="block px-3 py-2 rounded-md text-base font-medium hover:text-primary">Contact</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="min-h-screen flex items-center justify-center pt-16 relative overflow-hidden">
+        <!-- Background Blobs -->
+        <div class="absolute top-0 -left-4 w-72 h-72 bg-purple-300 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob dark:opacity-20 dark:bg-purple-900"></div>
+        <div class="absolute top-0 -right-4 w-72 h-72 bg-yellow-300 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob animation-delay-2000 dark:opacity-20 dark:bg-yellow-900"></div>
+        <div class="absolute -bottom-8 left-20 w-72 h-72 bg-pink-300 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob animation-delay-4000 dark:opacity-20 dark:bg-pink-900"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 flex flex-col md:flex-row items-center">
+            <div class="w-full md:w-1/2 text-center md:text-left mb-12 md:mb-0" 
+                 x-data="{ show: false }" x-init="setTimeout(() => show = true, 500)">
+                <h2 class="text-xl md:text-2xl font-bold mb-4 text-primary" 
+                    x-show="show" 
+                    x-transition:enter="transition ease-out duration-700" 
+                    x-transition:enter-start="opacity-0 -translate-y-4" 
+                    x-transition:enter-end="opacity-100 translate-y-0">
+                    Hello, I'm
+                </h2>
+                <h1 class="text-5xl md:text-7xl font-bold mb-6 tracking-tight"
+                    x-show="show"
+                    x-transition:enter="transition ease-out duration-700 delay-300"
+                    x-transition:enter-start="opacity-0 -translate-y-4"
+                    x-transition:enter-end="opacity-100 translate-y-0">
+                    <span class="text-gradient">Alex Coder</span>
+                </h1>
+                <p class="text-lg md:text-xl text-gray-600 dark:text-gray-300 mb-8 max-w-lg mx-auto md:mx-0"
+                   x-show="show"
+                   x-transition:enter="transition ease-out duration-700 delay-500"
+                   x-transition:enter-start="opacity-0 translate-y-4"
+                   x-transition:enter-end="opacity-100 translate-y-0">
+                    Full Stack Engineer specializing in building exceptional digital experiences. I turn caffeine into code.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center md:justify-start"
+                     x-show="show"
+                     x-transition:enter="transition ease-out duration-700 delay-700"
+                     x-transition:enter-start="opacity-0 translate-y-4"
+                     x-transition:enter-end="opacity-100 translate-y-0">
+                    <a href="#projects" class="px-8 py-3 bg-primary text-white rounded-full font-semibold hover:bg-secondary transition-colors shadow-lg hover:shadow-xl transform hover:-translate-y-1">
+                        View Work
+                    </a>
+                    <a href="#contact" class="px-8 py-3 border border-gray-300 dark:border-gray-700 rounded-full font-semibold hover:border-primary hover:text-primary transition-colors">
+                        Contact Me
+                    </a>
+                </div>
+            </div>
+            <div class="w-full md:w-1/2 flex justify-center relative">
+                <div class="w-64 h-64 md:w-96 md:h-96 bg-gradient-to-tr from-primary to-secondary rounded-full animate-float relative z-10 flex items-center justify-center overflow-hidden border-4 border-white dark:border-gray-800 shadow-2xl">
+                   <!-- Placeholder Image -->
+                   <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Alex&backgroundColor=transparent" alt="Profile" class="w-full h-full object-cover transform scale-110">
+                </div>
+                <!-- Decorative elements behind image -->
+                <div class="absolute inset-0 bg-gradient-to-r from-blue-500 to-purple-600 blur-3xl opacity-30 animate-pulse"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="py-20 relative bg-white dark:bg-dark-lighter transition-colors">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" x-data x-intersect="$el.classList.add('animate-fade-in-up')">
+            <div class="text-center mb-16 opacity-0 transition-opacity duration-1000">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4"><span class="text-gradient">About Me</span></h2>
+                <div class="w-20 h-1 bg-primary mx-auto rounded-full"></div>
+            </div>
+            
+            <div class="grid md:grid-cols-2 gap-12 items-center opacity-0 transition-opacity duration-1000 delay-300">
+                <div class="space-y-6 text-lg text-gray-600 dark:text-gray-300">
+                    <p>
+                        I'm a passionate Full Stack Engineer with a knack for creating elegant, efficient, and scalable web applications. With over 5 years of experience in the industry, I've had the privilege of working with diverse clients and technologies.
+                    </p>
+                    <p>
+                        My journey started with a simple "Hello World" and has evolved into architecting complex systems. I believe in clean code, user-centric design, and continuous learning. When I'm not coding, you can find me exploring new tech trends, contributing to open source, or gaming.
+                    </p>
+                    <div class="grid grid-cols-2 gap-4 mt-8">
+                        <div class="p-4 bg-gray-50 dark:bg-dark rounded-xl border border-gray-100 dark:border-gray-800 text-center">
+                            <span class="block text-3xl font-bold text-primary">5+</span>
+                            <span class="text-sm text-gray-500">Years Experience</span>
+                        </div>
+                        <div class="p-4 bg-gray-50 dark:bg-dark rounded-xl border border-gray-100 dark:border-gray-800 text-center">
+                            <span class="block text-3xl font-bold text-secondary">50+</span>
+                            <span class="text-sm text-gray-500">Projects Done</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="relative">
+                    <div class="absolute inset-0 bg-gradient-to-r from-primary to-secondary rounded-2xl transform rotate-3 opacity-20"></div>
+                    <div class="relative bg-gray-50 dark:bg-dark p-8 rounded-2xl border border-gray-200 dark:border-gray-700">
+                        <h3 class="text-xl font-bold mb-4">Why work with me?</h3>
+                        <ul class="space-y-4">
+                            <li class="flex items-center">
+                                <svg class="w-6 h-6 text-green-500 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                <span>Clean & Maintainable Code</span>
+                            </li>
+                            <li class="flex items-center">
+                                <svg class="w-6 h-6 text-green-500 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                <span>Modern Tech Stack</span>
+                            </li>
+                            <li class="flex items-center">
+                                <svg class="w-6 h-6 text-green-500 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                <span>Responsive & Accessible Design</span>
+                            </li>
+                            <li class="flex items-center">
+                                <svg class="w-6 h-6 text-green-500 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                <span>Problem Solving Mindset</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Skills Section -->
+    <section id="skills" class="py-20 bg-gray-50 dark:bg-dark transition-colors">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16" x-data x-intersect="$el.classList.add('animate-fade-in-up')">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4"><span class="text-gradient">Technical Skills</span></h2>
+                <div class="w-20 h-1 bg-primary mx-auto rounded-full mb-8"></div>
+                <p class="text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">Here are the technologies I work with to bring ideas to life.</p>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-6" x-data="{
+                skills: [
+                    { name: 'JavaScript', icon: '⚡' },
+                    { name: 'TypeScript', icon: '📘' },
+                    { name: 'React', icon: '⚛️' },
+                    { name: 'Vue.js', icon: '🟢' },
+                    { name: 'Node.js', icon: '🚀' },
+                    { name: 'Python', icon: '🐍' },
+                    { name: 'Tailwind', icon: '🎨' },
+                    { name: 'Docker', icon: '🐳' },
+                ]
+            }">
+                <template x-for="(skill, index) in skills" :key="index">
+                    <div class="p-6 bg-white dark:bg-dark-lighter rounded-xl shadow-sm hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1 border border-gray-100 dark:border-gray-800 flex flex-col items-center justify-center group"
+                         x-intersect="$el.classList.add('animate-fade-in-up')"
+                         :style="`animation-delay: ${index * 100}ms`">
+                        <span class="text-4xl mb-3 group-hover:scale-110 transition-transform" x-text="skill.icon"></span>
+                        <h3 class="font-semibold text-gray-800 dark:text-gray-200" x-text="skill.name"></h3>
+                    </div>
+                </template>
+            </div>
+        </div>
+    </section>
+
+    <!-- Projects Section -->
+    <section id="projects" class="py-20 bg-white dark:bg-dark-lighter transition-colors">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16" x-data x-intersect="$el.classList.add('animate-fade-in-up')">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4"><span class="text-gradient">Featured Projects</span></h2>
+                <div class="w-20 h-1 bg-primary mx-auto rounded-full mb-8"></div>
+                <p class="text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">A selection of my recent work.</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8" x-data="{
+                projects: [
+                    {
+                        title: 'E-Commerce Dashboard',
+                        description: 'A comprehensive dashboard for managing online stores with real-time analytics.',
+                        tags: ['Vue.js', 'Tailwind', 'Node.js'],
+                        image: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80',
+                        link: '#'
+                    },
+                    {
+                        title: 'Social Media App',
+                        description: 'A realtime social platform connecting developers worldwide.',
+                        tags: ['React', 'Firebase', 'Redux'],
+                        image: 'https://images.unsplash.com/photo-1611162617474-5b21e879e113?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80',
+                        link: '#'
+                    },
+                    {
+                        title: 'AI Content Generator',
+                        description: 'SaaS application leveraging OpenAI API to generate marketing copy.',
+                        tags: ['Next.js', 'OpenAI', 'Stripe'],
+                        image: 'https://images.unsplash.com/photo-1620712943543-bcc4688e7485?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80',
+                        link: '#'
+                    }
+                ]
+            }">
+                <template x-for="(project, index) in projects" :key="index">
+                    <div class="bg-gray-50 dark:bg-dark rounded-2xl overflow-hidden shadow-lg border border-gray-100 dark:border-gray-800 card-hover transition-all duration-300 group"
+                         x-intersect="$el.classList.add('animate-fade-in-up')"
+                         :style="`animation-delay: ${index * 150}ms`">
+                        <div class="relative overflow-hidden h-48">
+                            <img :src="project.image" :alt="project.title" class="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-500">
+                            <div class="absolute inset-0 bg-black bg-opacity-40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                                <a :href="project.link" class="px-6 py-2 bg-white text-gray-900 rounded-full font-bold hover:bg-gray-100 transition-colors">View Demo</a>
+                            </div>
+                        </div>
+                        <div class="p-6">
+                            <h3 class="text-xl font-bold mb-2 group-hover:text-primary transition-colors" x-text="project.title"></h3>
+                            <p class="text-gray-600 dark:text-gray-400 mb-4 text-sm" x-text="project.description"></p>
+                            <div class="flex flex-wrap gap-2">
+                                <template x-for="tag in project.tags" :key="tag">
+                                    <span class="px-3 py-1 text-xs font-medium bg-primary/10 text-primary rounded-full" x-text="tag"></span>
+                                </template>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="py-20 bg-gray-50 dark:bg-dark transition-colors relative overflow-hidden">
+         <!-- Background Blobs for Contact -->
+         <div class="absolute bottom-0 right-0 w-96 h-96 bg-primary rounded-full mix-blend-multiply filter blur-3xl opacity-10 animate-blob"></div>
+         <div class="absolute bottom-0 left-0 w-96 h-96 bg-secondary rounded-full mix-blend-multiply filter blur-3xl opacity-10 animate-blob animation-delay-2000"></div>
+
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="text-center mb-16" x-data x-intersect="$el.classList.add('animate-fade-in-up')">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4"><span class="text-gradient">Get In Touch</span></h2>
+                <div class="w-20 h-1 bg-primary mx-auto rounded-full mb-8"></div>
+                <p class="text-gray-600 dark:text-gray-400">Have a project in mind or want to say hi? I'd love to hear from you.</p>
+            </div>
+
+            <div class="bg-white dark:bg-dark-lighter rounded-2xl shadow-xl p-8 md:p-12 border border-gray-100 dark:border-gray-800"
+                 x-data="{ form: { name: '', email: '', message: '' }, loading: false, success: false }"
+                 x-intersect="$el.classList.add('animate-fade-in-up')">
+                <form @submit.prevent="loading = true; setTimeout(() => { loading = false; success = true; form = { name: '', email: '', message: '' } }, 1500)" class="space-y-6">
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Name</label>
+                            <input type="text" x-model="form.name" required class="w-full px-4 py-3 rounded-lg bg-gray-50 dark:bg-dark border border-gray-200 dark:border-gray-700 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Email</label>
+                            <input type="email" x-model="form.email" required class="w-full px-4 py-3 rounded-lg bg-gray-50 dark:bg-dark border border-gray-200 dark:border-gray-700 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Message</label>
+                        <textarea x-model="form.message" rows="4" required class="w-full px-4 py-3 rounded-lg bg-gray-50 dark:bg-dark border border-gray-200 dark:border-gray-700 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"></textarea>
+                    </div>
+                    
+                    <button type="submit" 
+                            :disabled="loading || success"
+                            class="w-full py-4 bg-gradient-to-r from-primary to-secondary text-white rounded-lg font-bold shadow-lg hover:shadow-xl transform hover:-translate-y-1 transition-all duration-300 disabled:opacity-70 disabled:cursor-not-allowed">
+                        <span x-show="!loading && !success">Send Message</span>
+                        <span x-show="loading" class="flex items-center justify-center">
+                            <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                            </svg>
+                            Sending...
+                        </span>
+                        <span x-show="success">Message Sent! 🚀</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-white dark:bg-dark border-t border-gray-200 dark:border-gray-800 py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <p class="text-gray-600 dark:text-gray-400">© <span x-text="new Date().getFullYear()"></span> Alex Coder. Built with Alpine.js & Tailwind CSS.</p>
+            <div class="flex justify-center space-x-6 mt-4">
+                <a href="#" class="text-gray-400 hover:text-primary transition-colors">
+                    <span class="sr-only">GitHub</span>
+                    <svg class="h-6 w-6" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" clip-rule="evenodd"></path></svg>
+                </a>
+                <a href="#" class="text-gray-400 hover:text-primary transition-colors">
+                    <span class="sr-only">Twitter</span>
+                    <svg class="h-6 w-6" fill="currentColor" viewBox="0 0 24 24"><path d="M8.29 20.251c7.547 0 11.675-6.253 11.675-11.675 0-.178 0-.355-.012-.53A8.348 8.348 0 0022 5.92a8.19 8.19 0 01-2.357.646 4.118 4.118 0 001.804-2.27 8.224 8.224 0 01-2.605.996 4.107 4.107 0 00-6.993 3.743 11.65 11.65 0 01-8.457-4.287 4.106 4.106 0 001.27 5.477A4.072 4.072 0 012.8 9.713v.052a4.105 4.105 0 003.292 4.022 4.095 4.095 0 01-1.853.07 4.108 4.108 0 003.834 2.85A8.233 8.233 0 012 18.407a11.616 11.616 0 006.29 1.84"></path></svg>
+                </a>
+                <a href="#" class="text-gray-400 hover:text-primary transition-colors">
+                    <span class="sr-only">LinkedIn</span>
+                    <svg class="h-6 w-6" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.239-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" clip-rule="evenodd"></path></svg>
+                </a>
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>
